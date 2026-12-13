@@ -8,7 +8,7 @@ import subprocess, modal
 
 COMMIT = "86899c277cdc697b2b02d827243de1ea93f20a1d"
 image = (
-    modal.Image.debian_slim(python_version="3.11").apt_install("git", "libgl1", "libegl1")
+    modal.Image.from_registry("python:3.11-slim-bookworm").apt_install("git", "libgl1", "libegl1")
     .pip_install("jax[cuda12_pip]==0.4.25", "flax==0.8.4", "optax==0.2.2", "numpy==1.24.1", "scipy==1.11.4", "mujoco==3.1.6",
                  "tensorflow-probability==0.24.0", "orbax-checkpoint==0.5.18", "chex==0.1.86", "gymnasium==1.0.0",
                  "imageio==2.33.1", "termcolor==2.4.0", "omegaconf==2.3.0",
