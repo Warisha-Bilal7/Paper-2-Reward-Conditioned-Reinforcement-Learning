@@ -1,0 +1,6 @@
+WARNING:absl:Tensorflow library not found, tensorflow.io.gfile operations will use native shim calls. GCS paths (i.e. 'gs://...') cannot be accessed.
+official gamma 0.995 cdq True lr steps 1000000
+update 0: max |param diff| 4.73e-07, max |action diff| 2.98e-08
+update 1: max |param diff| 4.66e-07, max |action diff| 4.47e-08
+update 2: max |param diff| 4.69e-07, max |action diff| 4.47e-08
+PASS

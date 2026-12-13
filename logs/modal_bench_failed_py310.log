@@ -1,0 +1,4 @@
+✓ Initialized. View run at 
+https://modal.com/apps/warisha-bilal7/main/ap-GPSwYXqHdcG7caqwc9c3dB
+Stopping app - uncaught exception raised locally: InvalidError('Python 3.10 is not supported by Modal 1.7.0 and later. Use Python 3.11 or newer, or pin `modal<1.7.0` to keep deploying Python 3.10 Images.').
+Error: Python 3.10 is not supported by Modal 1.7.0 and later. Use Python 3.11 or newer, or pin `modal<1.7.0` to keep deploying Python 3.10 Images.
