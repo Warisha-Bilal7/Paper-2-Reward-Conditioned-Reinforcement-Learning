@@ -9,10 +9,8 @@ import subprocess, modal
 COMMIT = "86899c277cdc697b2b02d827243de1ea93f20a1d"
 image = (
     modal.Image.from_registry("python:3.11-slim-bookworm").apt_install("git", "libgl1", "libegl1")
-    .pip_install("jax[cuda12_pip]==0.4.25", "flax==0.8.4", "optax==0.2.2", "numpy==1.24.1", "scipy==1.11.4", "mujoco==3.1.6",
-                 "tensorflow-probability==0.24.0", "orbax-checkpoint==0.5.18", "chex==0.1.86", "gymnasium==1.0.0",
-                 "imageio==2.33.1", "termcolor==2.4.0", "omegaconf==2.3.0",
-                 find_links="https://storage.googleapis.com/jax-releases/jax_cuda_releases.html")
+    .add_local_file("requirements.lock", "/requirements.lock", copy=True)
+    .run_commands("pip install -r /requirements.lock")  # exact versions tested with experiment/test_equivalence.py
     .run_commands(f"git clone https://github.com/DAVIAN-Robotics/SimbaV2 /simbav2 && cd /simbav2 && git checkout {COMMIT}")
     .add_local_dir("experiment", "/experiment")
 )
@@ -43,7 +41,7 @@ def _train(task, arm, seeds, extra=()):
         raise RuntimeError(f"{task}/{arm} failed, see {out}/run.log")
 
 
-@app.function(gpu="A10G", cpu=2, memory=16384, timeout=10 * 3600, volumes={"/vol": vol}, max_containers=4)
+@app.function(gpu="A10G", cpu=2, memory=16384, timeout=20 * 3600, volumes={"/vol": vol}, max_containers=4)
 def train(task, arm, seeds, extra=()):
     _train(task, arm, seeds, extra)
 
@@ -55,7 +53,7 @@ def bench(gpu: str = "A10G", task: str = "Walker2d-v4", arms: str = "simbav2,rcr
 
 
 @app.local_entrypoint()
-def main(tasks: str = "Walker2d-v4", arms: str = "simbav2,rcrl", gpu: str = "A10G", seeds: int = 10, chunk: int = 10):
+def main(tasks: str = "Walker2d-v4", arms: str = "simbav2,rcrl", gpu: str = "A10G", seeds: int = 10, chunk: int = 5):
     s = [1000 * i for i in range(seeds)]
     jobs = [(t, a, s[i:i + chunk]) for t in tasks.split(",") for a in arms.split(",") for i in range(0, seeds, chunk)]
     list(train.with_options(gpu=gpu).starmap(jobs, return_exceptions=True))
